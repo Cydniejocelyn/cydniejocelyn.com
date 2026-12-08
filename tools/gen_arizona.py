@@ -8,8 +8,9 @@ to overwrite: if the launch has already run (the noindex tag is gone), it
 writes the launched head instead, so re-running it can never re-hide the
 page. The parked block is kept verbatim in tools/arizona_parked_jsonld.html.
 
-Every price and link is the live page's: $1,675 early rate through 30
-November 2026, $1,800 from 1 December, $500 hold, five monthly payments, the
+Every price and link is the live page's: $1,675 early rate through 31
+December 2026 (extended from 30 November on 8 December 2026), $1,800 from
+1 January 2027, $500 hold, five monthly payments, the
 two HoneyBook records (6ab58825... hold, 6ab58836... pay in full) and the
 list (cf_id/69fa3c69...). Photographs: never the LUXE AURA wall frames or
 the street view; they name the house (HANDOFF 68).
@@ -68,7 +69,7 @@ MAIN = """<main id="main">
     </div>
     <figure class="ww-arch">
       <img src="%(A)stable-set-portrait-848.webp" srcset="%(A)stable-set-portrait-600.webp 600w, %(A)stable-set-portrait-848.webp 848w" sizes="(min-width: 64rem) 30rem, 90vw" width="848" height="1130" alt="A long table set for dinner under a covered patio at dusk, small bonsai trees down the middle." fetchpriority="high">
-      <figcaption><span>Early rate through</span><b>30 November</b></figcaption>
+      <figcaption><span>Early rate through</span><b>31 December</b></figcaption>
     </figure>
   </div>
 </section>
@@ -141,13 +142,13 @@ MAIN = """<main id="main">
       <span class="hv-label">Where you stay</span>
       <h2 class="hv-h2" id="az-house">One house, <em>all of it ours.</em></h2>
       <p class="hv-lede">You sleep, eat and make here. The house is painted top to bottom by hand, which is either a coincidence or the reason we booked it.</p>
-      <p class="gt-rate"><span>Early rate through 30 November</span> <b data-daysleft="2026-12-01T00:00:00-07:00" hidden></b></p>
+      <p class="gt-rate"><span>Early rate through 31 December</span> <b data-daysleft="2027-01-01T00:00:00-07:00" hidden></b></p>
     </div>
     <article class="gt-room az-room">
       <figure><img src="%(A)sroom-moon-1000.webp" srcset="%(A)sroom-moon-600.webp 600w, %(A)sroom-moon-1000.webp 1000w, %(A)sroom-moon-1702.webp 1702w" sizes="(min-width: 60rem) 40rem, 92vw" width="1000" height="664" alt="A bedroom with two beds under a hand painted mural of purple mountains, saguaros and a full moon." loading="lazy"></figure>
       <div class="gt-room-body">
         <h3>Shared room</h3>
-        <p class="gt-room-price"><b>$1,675 <s>$1,800</s></b><span>Early rate through 30 November 2026, then $1,800.</span></p>
+        <p class="gt-room-price"><b>$1,675 <s>$1,800</s></b><span>Early rate through 31 December 2026, then $1,800.</span></p>
         <ul role="list"><li>Two women to a room, with a king or queen bed</li><li>The natural fit if you are coming with a friend</li><li>Every art supply, every meal and both airport shuttles included</li></ul>
         <div class="gt-room-cta">
           <a class="hv-btn hv-btn--ink" href="%(HOLD)s" data-cta="arizona-hold">Hold my room, $500 %(ARW)s<span class="hv-vh"> (opens my booking page)</span></a>
@@ -254,7 +255,7 @@ MAIN = """<main id="main">
       <span class="hv-label">5&ndash;9 May 2027 &middot; Peoria</span>
       <h2 class="hv-h2" id="az-book">Come make something <em>in the desert.</em></h2>
       <p class="sd-truth-copy">Five days, and everything you make comes home with you. $500 holds your room today, and the balance is five monthly payments starting the month after. Or pay in full.</p>
-      <p class="gt-rate-line">The early rate holds through 30 November 2026. From 1 December the room is $1,800.</p>
+      <p class="gt-rate-line">The early rate holds through 31 December 2026. From 1 January the room is $1,800.</p>
     </div>
     <div class="gt-picks">
       <div class="gt-pick"><p class="gt-pick-name">Shared room</p><p class="gt-pick-price">$1,675</p>

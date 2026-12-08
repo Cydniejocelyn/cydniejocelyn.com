@@ -16,7 +16,7 @@ PRIVATE = "https://www.honeybook.com/widget/cydnie_jocelyn_collective_299013/cf_
 GREECE_WAIT = "https://clients.cydniejocelyn.com/public/6a21d07b6dcfbe3d85c663b6"
 
 # The three retreats, as cards. Facts match the event pages on 5 October 2026.
-# 30 NOVEMBER: the Arizona early rate below changes; update with
+# 31 DECEMBER: the Arizona early rate below changes; update with
 # gen_arizona.py (HANDOFF 68). Gatlinburg's ended 31 October 2026.
 RETREATS = {
   "gat": dict(
@@ -30,7 +30,7 @@ RETREATS = {
     name="Wild Canvas: The Arizona Edition", href="/retreats/arizona/",
     text="Five days in a painted house on the edge of the Sonoran desert, with guided creative sessions led by abstract artist Dr. Clarissa Castillo-Ramsey. Lodging, every meal and the airport shuttles are included. No art experience needed.",
     price="Shared room $1,675",
-    note="Early rate through 30 November. $500 holds your room."),
+    note="Early rate through 31 December. $500 holds your room."),
   "gr": dict(
     tag="Waitlist", when="13&ndash;20 August 2027", where="Crete, Greece",
     name="Rise Into Her: The Greece Edition", href="/retreats/greece/",
@@ -144,7 +144,7 @@ PLACES = [
       ("When is the Arizona retreat?",
        "5 to 9 May 2027 in Peoria, Arizona, northwest of Phoenix."),
       ("What does it cost?",
-       "A shared room is $1,675 at the early rate through 30 November 2026, then $1,800. $500 holds your room, and the balance can be paid in five monthly payments."),
+       "A shared room is $1,675 at the early rate through 31 December 2026, then $1,800. $500 holds your room, and the balance can be paid in five monthly payments."),
       ("Do I need to be artistic?",
        "No. The sessions are guided, every supply is there, and they are built for women who have not painted since school."),
       ("How do I get there?",

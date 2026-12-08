@@ -8933,3 +8933,23 @@ Checked: 13 pages at 375 (fixed, top 0 at 1500px scroll, main starts at 65 =
 header bottom, no sideways scroll), menu opens 64-469px, desktop sticky.
 Suite home 25/12 and gatlinburg 57/10, same as 83's baseline.
 Still unproven on a real iPhone: ask her whether the flash is gone.
+
+## 89. 8 December 2026. ARIZONA EARLY RATE EXTENDED TO 31 DECEMBER. BUILT, NOT PUSHED.
+
+Cydnie: "update the early bird pricing for Arizona until December 31st."
+The copy had said "through 30 November" for eight days past its date; the
+price never changed ($1,675, then $1,800). Now 31 December 2026, $1,800 from
+1 January 2027. Changed by string match with asserted counts:
+gen_arizona.py (hero caption, rate strip, room card, closing line,
+`data-daysleft` now 2027-01-01T00:00:00-07:00, so the counter shows again),
+arizona_parked_jsonld.html (validThrough 2026-12-31, validFrom 2027-01-01),
+retreat_places.py (card note and the cost FAQ: three guides), gen_retreats.py,
+gen_thequestions.py (the Arizona card only), index.html by hand, llms.txt.
+Regenerated; build and seams 0. Suite not run (copy only).
+Review: https://claude.ai/artifact/CqN4Yqjfi4PTPWcMTQVrv8 (version 1796764789-1e4a).
+
+  * **1 January 2027:** the same list again, to $1,800 with no early rate
+    (section 68 has the full list, including "$335 a day" becoming $360).
+  * NOT touched: /thequestions/ still says "GATHER exclusive, through 30
+    November" in its hero line, band and Gatlinburg card. Section 85 says the
+    whole offer comes off on 1 December; that has not happened. Ask her.

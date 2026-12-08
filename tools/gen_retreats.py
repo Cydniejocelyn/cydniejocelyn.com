@@ -98,7 +98,7 @@ MAY_WILD = """      <li class="rx-date">
           <h3>Wild Canvas: The Arizona Edition</h3>
           <p>Five days in a painted house on the edge of the Sonoran desert, with guided creative sessions led by abstract artist Dr. Clarissa Castillo-Ramsey. Lodging, every meal and the airport shuttles are included. No art experience needed.</p>
           <dl><div><dt>Shared room</dt><dd>$1,675</dd></div></dl>
-          <p class="rx-note">Early rate through 30 November. $500 holds your room.</p>
+          <p class="rx-note">Early rate through 31 December. $500 holds your room.</p>
           <div class="hv-btns"><a class="hv-btn hv-btn--ink" href="/retreats/arizona/#rooms" data-cta="retreats-card-arizona">Hold your room %(ARW)s</a><a class="hv-link" href="/retreats/arizona/">See the week</a></div>
         </div>
       </li>"""
