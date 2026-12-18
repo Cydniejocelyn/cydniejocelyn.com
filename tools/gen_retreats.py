@@ -1,125 +1,288 @@
-"""Retreats hub (/retreats/), rebuilt 25 September 2026 on the luxury system.
+"""Retreats hub (/retreats/), rebuilt 25 September 2026 on the luxury system,
+rewritten December 2026 for the 2027 season.
 
-Kept, because it was right: the headline, the three dates and every fact on
-them, "Alone in a group of fifteen", the Costa Rica voices and Melissa's
-video (moved here from About), "Bring your own fifteen", the FAQ. (27 Sep
-2026: no group-size numbers anywhere on the site, her decision; every
-"fifteen" and the Greece count are gone.) Fixed:
-"Twice a year" beside three dates; "A Sounding / The Build" -> the site's
-names; "Carol Poedel" -> "Carol" as everywhere else; "Not for you if" ->
-"What it isn't" (qualifies without pushing away). Arizona stays unnamed on
-this page: it is live but unlinked until she says launch (HANDOFF 68).
-Retreats stay women only (HANDOFF 53).
+WHEN A RETREAT IS ADDED, ENDS, FILLS OR CHANGES PRICE: edit RETREATS below
+and nothing else in the dates. Everything that names a date, a place or a
+price on this page is built from that one list: the hero's "Next retreat",
+the place names in the hero line, the date cards, the "what is included",
+"where" and "cost" answers in the FAQ, the closing buttons, the page title,
+the search description and the schema. A retreat whose end date has passed
+drops off by itself the next time this script runs, and the hero moves on
+to the next one that is booking. The script runs on your machine, not on
+Vercel, so after a retreat ends: run it, check, push.
+
+WHEN THE HERO PHOTO CHANGES: edit HERO. New frames are cut by
+tools/retreats_hub_images.py; add the stem to PICK in build_artifact.py too.
+
+To see the page as it will be on a later day without waiting for it:
+
+    cd tools && RETREATS_TODAY=2027-04-20 python3 gen_retreats.py
+
+(then run it again without the variable before you build or push).
+
+Kept from the old page: every fact on the dates, the Costa Rica voices and
+Melissa's video, the private retreats, the FAQ. No group-size numbers
+anywhere on the site (27 Sep 2026, her decision). Retreats stay women only
+(HANDOFF 53).
 
     cd tools && python3 gen_retreats.py
 """
-import os
+import datetime, os, re
 import lux_page as L
 
-# Arizona is named here only once tools/launch_arizona.py has run (its
-# noindex tag gone). Until then the card stays the unnamed third date.
-AZ_LAUNCHED = '<meta name="robots" content="noindex, nofollow, noarchive">' not in open(
-    os.path.join(L.ROOT, "retreats", "arizona", "index.html"), encoding="utf-8").read()
+D = datetime.date
+TODAY = D.fromisoformat(os.environ["RETREATS_TODAY"]) if os.environ.get("RETREATS_TODAY") else D.today()
 
 URL = L.SITE + "/retreats/"
 ARW = L.ARW
 GREECE_WAIT = "https://clients.cydniejocelyn.com/public/6a21d07b6dcfbe3d85c663b6"
-MAY_LIST = "https://www.honeybook.com/widget/cydnie_jocelyn_collective_299013/cf_id/69fa3c69e63a7a4c9bb354f1"
 PRIVATE = "https://www.honeybook.com/widget/cydnie_jocelyn_collective_299013/cf_id/69fa33ac59c6a6842e88b725"
 
+# ---------------------------------------------------------------------------
+# THE HERO. Change the photo here when a new retreat has its own frames.
+# "Five days" was dropped: Crete is eight. "A week" is true of every one.
+HERO = {
+    "display": "A week that is <em>entirely yours.</em>",
+    "img": "cr-sunset-group", "w": 1000, "h": 1613,
+    "alt": "Five women standing barefoot on a wet beach in Costa Rica at sunset, laughing",
+    "where": "Costa Rica &middot; April 2026", "line": "The beach, after dinner",
+}
+
+# ---------------------------------------------------------------------------
+# THE RETREATS, in date order. status: "open" (booking) or "full" (waitlist).
+# prices: (label, [(last day of this rate or None, amount), ...]).
+# A label of None prints as "<short> is $X" in the FAQ and not on the card.
+RETREATS = [
+    {
+        "name": "Wide Open: The Gatlinburg Edition", "url": "/retreats/gatlinburg/",
+        "start": D(2027, 4, 13), "end": D(2027, 4, 18), "when": "13&ndash;18 April 2027",
+        "place": "Gatlinburg, Tennessee", "short": "Gatlinburg", "title_name": "Smoky Mountains",
+        "region": "the Smoky Mountains", "where": "Gatlinburg, Tennessee, in the Smoky Mountains",
+        "status": "open",
+        "img": ("../assets/img/gatlinburg/house-dusk-portrait-834.webp",
+                "../assets/img/gatlinburg/house-dusk-portrait-600.webp 600w, ../assets/img/gatlinburg/house-dusk-portrait-834.webp 834w",
+                834, 1112, "The private house in Gatlinburg lit up at dusk against the Smoky Mountains"),
+        "copy": "Five days in a private house at the edge of the Smoky Mountains. Strength sessions with Kayla Freeman every morning, a mountain hike, a wellness day, and every meal at the house.",
+        "prices": [("Shared room", [(None, 1600)]), ("Private king suite", [(None, 2900)])],
+        "note": "$500 holds your room. Fly into Knoxville; from the airport forward, the logistics are ours.",
+        "cta": ("/retreats/gatlinburg/#rooms", "Choose your room", "retreats-card-rooms"),
+        "more": "See the week", "close_label": "Choose your Gatlinburg room", "close_cta": "retreats-close-rooms",
+        "includes": "Gatlinburg adds morning strength sessions with Kayla, workshops, a hike and a wellness day.",
+        "explore": "a Smoky Mountain hike", "lead": "Kayla Freeman in Gatlinburg",
+    },
+    {
+        "name": "Wild Canvas: The Arizona Edition", "url": "/retreats/arizona/",
+        "start": D(2027, 5, 5), "end": D(2027, 5, 9), "when": "5&ndash;9 May 2027",
+        "place": "Peoria, Arizona", "short": "Arizona", "title_name": "Arizona",
+        "region": "the Arizona desert", "where": "Peoria, Arizona, at the edge of the Sonoran desert",
+        "status": "open",
+        "img": ("../assets/img/arizona/table-set-portrait-848.webp",
+                "../assets/img/arizona/table-set-portrait-600.webp 600w, ../assets/img/arizona/table-set-portrait-848.webp 848w",
+                848, 1130, "A long table set for dinner under a covered patio at dusk, small bonsai trees down the middle."),
+        "copy": "Five days in a painted house on the edge of the Sonoran desert, with guided creative sessions led by abstract artist Dr. Clarissa Castillo-Ramsey. Lodging, every meal and the airport shuttles are included. No art experience needed.",
+        "prices": [("Shared room", [(D(2026, 12, 31), 1675), (None, 1800)])],
+        "note": "$500 holds your room.",
+        "cta": ("/retreats/arizona/#rooms", "Hold your room", "retreats-card-arizona"),
+        "more": "See the week", "close_label": "Hold your Arizona room", "close_cta": "retreats-close-arizona",
+        "includes": "Arizona adds guided creative sessions with Clarissa, every art supply and the airport shuttles from Phoenix.",
+        "explore": "the Sonoran desert", "lead": "artist Dr. Clarissa Castillo-Ramsey in Arizona",
+    },
+    {
+        "name": "Rise Into Her: The Greece Edition", "url": "/retreats/greece/",
+        "start": D(2027, 8, 13), "end": D(2027, 8, 20), "when": "13&ndash;20 August 2027",
+        "place": "Douliana, Crete", "short": "Greece", "title_name": "Crete",
+        "region": "the hills of Crete", "where": "Douliana, Crete",
+        "status": "full",
+        "img": ("../assets/img/greece/dinner-1200.webp",
+                "../assets/img/greece/dinner-600.webp 600w, ../assets/img/greece/dinner-900.webp 900w, ../assets/img/greece/dinner-1200.webp 1200w",
+                1200, 1200, "An outdoor dining table under a lantern-lit pergola at dusk at Armonia Retreat Center in Crete"),
+        "copy": "Eight days at Armonia Retreat Center in a Cretan hillside village, fifteen minutes from the sea. Movement with Kris Krause, gorge trails from the front door, and food cooked on site.",
+        "prices": [(None, [(None, 3450)])],
+        "note": "Every seat is spoken for. The list is how they get filled when one opens.",
+        "cta": (GREECE_WAIT, "Join the waitlist", "retreats-card-greece-wait"),
+        "more": "Everything about Greece",
+        "includes": "Crete adds daily movement with Kris, every group excursion and ground transport from Chania.",
+        "explore": "the Cretan sea", "lead": "Kris Krause in Crete",
+    },
+]
+
+# ---------------------------------------------------------------------------
+# Everything below is built from HERO and RETREATS.
+MONTHS = ["January", "February", "March", "April", "May", "June", "July",
+          "August", "September", "October", "November", "December"]
+WORDS = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
+
+
+def and_join(xs):
+    xs = list(xs)
+    return xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+
+
+def money(n):
+    return "${:,}".format(n)
+
+
+def rate(tiers):
+    """The amount in force today: the first tier whose last day is today or later."""
+    for until, amount in tiers:
+        if until is None or TODAY <= until:
+            return amount
+    return tiers[-1][1]
+
+
+def rate_words(tiers, label=""):
+    """'$1,675 for a shared room through 31 December 2026, then $1,800' while an early rate runs."""
+    live = [(u, a) for u, a in tiers if u is None or TODAY <= u]
+    out = money(live[0][1]) + label
+    if live[0][0] is not None and len(live) > 1:
+        u = live[0][0]
+        out += " through %d %s %d, then %s" % (u.day, MONTHS[u.month - 1], u.year, money(live[1][1]))
+    return out
+
+
+UPCOMING = [r for r in RETREATS if r["end"] >= TODAY]
+assert UPCOMING, "Every retreat in RETREATS has ended: add the next ones before building."
+OPEN = [r for r in UPCOMING if r["status"] == "open"]
+NEXT = OPEN[0] if OPEN else None
+_years = sorted({r["start"].year for r in UPCOMING})
+YEAR = str(_years[0]) if len(_years) == 1 else "%d&ndash;%d" % (_years[0], _years[-1])
+YEAR_TXT = YEAR.replace("&ndash;", "-")
+REGIONS = and_join(r["region"] for r in UPCOMING)
+
+PILL = {"open": '<span class="hv-pill rx-pill">Booking open</span>',
+        "full": '<span class="hv-pill rx-pill rx-pill--ink">Full &middot; Waitlist open</span>'}
+
+
+def card(r):
+    src, srcset, w, h, alt = r["img"]
+    note = r["note"]
+    for label, tiers in r["prices"]:
+        live = [(u, a) for u, a in tiers if u is None or TODAY <= u]
+        if live[0][0] is not None and len(live) > 1:
+            u = live[0][0]
+            note = "Early rate through %d %s, %s from %d %s. %s" % (
+                u.day, MONTHS[u.month - 1], money(live[1][1]),
+                (u + datetime.timedelta(days=1)).day, MONTHS[(u + datetime.timedelta(days=1)).month - 1], note)
+    dl = ""
+    shown = [(lab, t) for lab, t in r["prices"] if lab]
+    if shown and r["status"] == "open":
+        dl = "\n          <dl>%s</dl>" % "".join(
+            "<div><dt>%s</dt><dd>%s</dd></div>" % (lab, money(rate(t))) for lab, t in shown)
+    href, label, cta = r["cta"]
+    arrow = " " + ARW if r["status"] == "open" else ""
+    return """      <li class="rx-date">
+        <figure><img src="%s" srcset="%s" sizes="(min-width: 60rem) 24rem, 92vw" width="%d" height="%d" alt="%s" loading="lazy"></figure>
+        <div class="rx-date-body">
+          %s
+          <p class="rx-when">%s &middot; %s</p>
+          <h3>%s</h3>
+          <p>%s</p>%s
+          <p class="rx-note">%s</p>
+          <div class="hv-btns"><a class="hv-btn hv-btn--ink" href="%s" data-cta="%s">%s%s</a><a class="hv-link" href="%s">%s</a></div>
+        </div>
+      </li>""" % (src, srcset, w, h, alt, PILL[r["status"]], r["when"], r["place"], r["name"],
+                  r["copy"], dl, note, href, cta, label, arrow, r["url"], r["more"])
+
+
+def where_answer():
+    parts = []
+    for r in UPCOMING:
+        s = "%s, %s" % (r["where"], r["when"])
+        if r["status"] == "full":
+            s += ", which is full with a waitlist open"
+        parts.append(s + ".")
+    return " ".join(parts) + " Private retreats for your own group run by inquiry."
+
+
+def cost_answer():
+    parts = []
+    for r in UPCOMING:
+        bits = []
+        for label, tiers in r["prices"]:
+            bits.append(rate_words(tiers, (" for %s" % ("the " + label.lower() if "suite" in label.lower() else "a " + label.lower())) if label else ""))
+        parts.append("%s is %s." % (r["short"], and_join(bits)))
+    each = " at each" if len(UPCOMING) > 1 else ""
+    return " ".join(parts) + " $500 holds your place%s. Every figure is published on the retreat&rsquo;s own page." % each
+
+
+def next_block():
+    if not NEXT:
+        return ""
+    low = min(rate(t) for _, t in NEXT["prices"])
+    return ('<div class="rx-next"><span>Next retreat</span><p><b>%s &middot; %s</b>From %s, and $500 holds your room.</p></div>'
+            % (NEXT["place"], NEXT["when"], money(low)))
+
+
+def close_buttons():
+    out = []
+    for i, r in enumerate(OPEN[:2]):
+        out.append('<a class="hv-btn %s" href="%s" data-cta="%s">%s%s</a>' % (
+            "hv-btn--ink" if i == 0 else "hv-btn--line", r["cta"][0], r["close_cta"], r["close_label"],
+            " " + ARW if i == 0 else ""))
+    if not out:
+        out.append('<a class="hv-btn hv-btn--ink" href="#dates">See the retreats %s</a>' % ARW)
+    return "\n      ".join(out)
+
+
+def close_lede():
+    if not OPEN:
+        return "Every seat is spoken for. The waitlist is how they get filled when one opens."
+    say = and_join("%s in %s" % (r["short"], MONTHS[r["start"].month - 1]) for r in OPEN)
+    return "%s %s booking now. $500 holds your room." % (say, "is" if len(OPEN) == 1 else "are")
+
+
+def proof_cta():
+    if not NEXT:
+        return ""
+    return ('<div class="rx-proof-cta"><a class="hv-btn hv-btn--ink" href="%s" data-cta="retreats-proof-rooms">%s %s</a><span>$500 holds your room</span></div>'
+            % (NEXT["cta"][0], NEXT["close_label"], ARW))
+
+
 FAQ = [
-    ("Do I have to own a business to come?",
-     "No. Some women who come run companies and some do not, and it has never once mattered in the room. The consulting is separate: <a class=\"hv-inline\" href=\"/brand-strategy/\">Work with me</a>."),
-    ("Do I have to come with someone?",
-     "Most women come alone. That is the normal way to do this, not the brave version of it. The groups are small enough that by the second day you are not on the edge of anything."),
-    ("What fitness level does this require?",
-     "None in particular. Movement is led every day and shaped around who is in the room, not around who is fittest. If stairs and trails are a real concern, tell me before you book and I will be straight with you."),
+    ("Where are the %s women's retreats?" % YEAR_TXT, where_answer()),
+    ("Can I come on my own?",
+     "Yes, and most women do. Coming solo is the normal way to do this, not the brave version of it. The groups are small enough that by the second day you are not on the edge of anything."),
+    ("How active are the retreats?",
+     "Movement is led every morning and shaped around who is in the room, not around who is fittest. Each week gets outside, and you can always sit an outing out. If stairs and trails are a real concern, tell me before you book and I will be straight with you."),
+    ("Are the retreats all-inclusive?",
+     "Everything on the ground is: your room and every meal at each one. " + " ".join(r["includes"] for r in UPCOMING)
+     + " Airfare and travel insurance are not included anywhere."),
+    ("What does it cost and how do I hold a seat?", cost_answer()),
     ("Can you accommodate how I eat?",
      "Yes. List anything when you book and it reaches the kitchen well before you land."),
-    ("What is included?",
-     "In Gatlinburg: lodging, every meal, daily movement, two workshops and two outings. Airfare is not included; fly into Knoxville and from the airport forward the logistics are ours. Each retreat lists exactly what is included on its own page."),
-    ("What does it cost and how do I hold a seat?",
-     "Gatlinburg is $1,600 for a shared room and $2,900 for the private king suite, and $500 holds your room. Greece is $3,450, with a $500 non-refundable deposit. Every figure is published on the retreat&rsquo;s own page."),
     ("Do I need travel insurance?",
      "It is not required, and I would buy it the day you book. The deposit is non-refundable and your flight will be booked months out."),
     ("Are the retreats women only?",
-     "Yes. Each retreat says so on its own page. The consulting is for founders and leaders of any gender."),
+     "Yes. Each retreat says so on its own page."),
 ]
 
 S = lambda quote, who, where: (
     '<figure class="hv-slide" data-slide><blockquote><p>&ldquo;%s&rdquo;</p></blockquote>'
     '<figcaption>%s &middot; %s</figcaption></figure>' % (quote, who, where))
 
-Q = lambda quote, body, who, where: (
-    '<li><figure class="hv-q"><blockquote><p>&ldquo;%s&rdquo;</p><p>%s</p></blockquote>'
-    '<figcaption>%s &middot; %s</figcaption></figure></li>' % (quote, body, who, where))
-
-MAY_MYSTERY = """      <li class="rx-date rx-date--soon">
-        <figure class="rx-soon"><!-- The US map from tools/us_map.py (via the old page): the country, and an open ring where the pin would go. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 633"
-               role="img" aria-labelledby="usmap-t" class="usmap" preserveAspectRatio="xMidYMid meet">
-            <title id="usmap-t">A map of the United States with no location marked on it</title>
-            <defs>
-              <!-- The country fades at its edges rather than stopping on a hard line,
-                   which is the same seam construction the page's own sections use. -->
-              <radialGradient id="usmap-veil" cx="50%%" cy="46%%" r="62%%">
-                <stop offset="0%%"   stop-color="#fff" stop-opacity="1"/>
-                <stop offset="62%%"  stop-color="#fff" stop-opacity="1"/>
-                <stop offset="100%%" stop-color="#fff" stop-opacity="0"/>
-              </radialGradient>
-              <mask id="usmap-mask">
-                <rect width="1000" height="633" fill="url(#usmap-veil)"/>
-              </mask>
-            </defs>
-            <g mask="url(#usmap-mask)">
-              <path class="usmap-fill" fill-rule="evenodd" d="M65.0 18.1L93.9 12.0L185.8 36.9L294.0 58.0L386.7 69.3L450.1 73.5L493.5 74.8L526.1 65.8L554.6 83.4L568.3 89.4L594.8 94.1L614.8 95.2L638.7 112.4L683.3 118.7L701.9 122.4L698.6 138.4L735.8 145.2L749.5 185.0L746.4 201.0L732.5 232.8L774.5 220.4L793.6 202.7L804.0 192.4L802.0 183.7L842.0 167.9L844.5 155.2L858.6 141.1L865.6 128.3L917.8 114.9L922.4 106.5L930.0 82.1L938.3 51.1L958.2 48.7L968.7 70.3L988.0 90.1L977.6 109.7L947.4 138.7L942.7 159.7L958.5 176.0L934.8 199.8L903.8 225.4L901.6 255.7L893.7 272.1L894.0 293.8L886.3 319.0L900.0 340.8L904.0 356.3L887.9 374.9L863.8 398.0L832.7 430.4L815.9 450.6L809.1 483.8L826.1 517.2L837.1 534.7L854.8 575.5L853.0 611.3L825.4 598.8L790.4 554.3L782.4 525.2L742.1 517.3L726.5 508.4L676.8 507.5L650.5 513.2L658.2 538.9L635.5 536.9L555.3 530.9L525.3 549.2L483.1 576.6L487.8 621.1L445.9 609.3L420.3 557.8L408.9 535.7L367.1 537.7L333.1 520.4L301.9 469.7L267.3 465.4L265.9 476.0L208.5 467.3L142.5 421.3L94.8 415.3L79.7 382.7L42.1 355.0L40.4 330.0L29.6 298.7L26.5 268.3L13.1 235.8L12.0 198.7L23.5 163.8L32.9 134.6L47.6 107.1L59.8 69.9L62.9 52.2ZM696.5 138.6L676.2 158.8L678.2 184.8L682.1 212.9L672.6 239.9L660.4 241.1L652.2 208.7L658.3 173.7L661.2 159.2L673.3 147.3Z"/>
-              <path class="usmap-line" d="M65.0 18.1L93.9 12.0L185.8 36.9L294.0 58.0L386.7 69.3L450.1 73.5L493.5 74.8L526.1 65.8L554.6 83.4L568.3 89.4L594.8 94.1L614.8 95.2L638.7 112.4L683.3 118.7L701.9 122.4L698.6 138.4L735.8 145.2L749.5 185.0L746.4 201.0L732.5 232.8L774.5 220.4L793.6 202.7L804.0 192.4L802.0 183.7L842.0 167.9L844.5 155.2L858.6 141.1L865.6 128.3L917.8 114.9L922.4 106.5L930.0 82.1L938.3 51.1L958.2 48.7L968.7 70.3L988.0 90.1L977.6 109.7L947.4 138.7L942.7 159.7L958.5 176.0L934.8 199.8L903.8 225.4L901.6 255.7L893.7 272.1L894.0 293.8L886.3 319.0L900.0 340.8L904.0 356.3L887.9 374.9L863.8 398.0L832.7 430.4L815.9 450.6L809.1 483.8L826.1 517.2L837.1 534.7L854.8 575.5L853.0 611.3L825.4 598.8L790.4 554.3L782.4 525.2L742.1 517.3L726.5 508.4L676.8 507.5L650.5 513.2L658.2 538.9L635.5 536.9L555.3 530.9L525.3 549.2L483.1 576.6L487.8 621.1L445.9 609.3L420.3 557.8L408.9 535.7L367.1 537.7L333.1 520.4L301.9 469.7L267.3 465.4L265.9 476.0L208.5 467.3L142.5 421.3L94.8 415.3L79.7 382.7L42.1 355.0L40.4 330.0L29.6 298.7L26.5 268.3L13.1 235.8L12.0 198.7L23.5 163.8L32.9 134.6L47.6 107.1L59.8 69.9L62.9 52.2ZM696.5 138.6L676.2 158.8L678.2 184.8L682.1 212.9L672.6 239.9L660.4 241.1L652.2 208.7L658.3 173.7L661.2 159.2L673.3 147.3Z" pathLength="1"/>
-            </g>
-            <g class="usmap-pin" transform="translate(530.7 276.1)">
-              <circle class="usmap-ring" r="21"/>
-              <circle class="usmap-ring usmap-ring--out" r="38"/>
-            </g>
-          </svg>
-          <figcaption><span>May</span><b>2027 &middot; Somewhere in the United States</b></figcaption></figure>
-        <div class="rx-date-body">
-          <span class="hv-pill rx-pill rx-pill--line">In the works</span>
-          <p class="rx-when">5&ndash;9 May 2027 &middot; Location named later</p>
-          <h3>A third date is coming.</h3>
-          <p>Five days in the United States, co-hosted with Clarissa Castillo Ramsey, whose work I have wanted to put in a room with mine for a long time. The list hears the place, the price and the shape of the week before anyone else.</p>
-          <a class="hv-btn hv-btn--line" href="%(MAY_LIST)s" data-cta="retreats-card-may">Hear about May first</a>
-          <p class="rx-note">No payment. You hear the place, the price and the dates first.</p>
-        </div>
-      </li>"""
-MAY_WILD = """      <li class="rx-date">
-        <figure><img src="../assets/img/arizona/table-set-portrait-848.webp" srcset="../assets/img/arizona/table-set-portrait-600.webp 600w, ../assets/img/arizona/table-set-portrait-848.webp 848w" sizes="(min-width: 60rem) 24rem, 92vw" width="848" height="1130" alt="A long table set for dinner under a covered patio at dusk, small bonsai trees down the middle." loading="lazy"></figure>
-        <div class="rx-date-body">
-          <span class="rx-pill">Booking open</span>
-          <p class="rx-when">5&ndash;9 May 2027 &middot; Peoria, Arizona</p>
-          <h3>Wild Canvas: The Arizona Edition</h3>
-          <p>Five days in a painted house on the edge of the Sonoran desert, with guided creative sessions led by abstract artist Dr. Clarissa Castillo-Ramsey. Lodging, every meal and the airport shuttles are included. No art experience needed.</p>
-          <dl><div><dt>Shared room</dt><dd>$1,675</dd></div></dl>
-          <p class="rx-note">Early rate through 31 December. $500 holds your room.</p>
-          <div class="hv-btns"><a class="hv-btn hv-btn--ink" href="/retreats/arizona/#rooms" data-cta="retreats-card-arizona">Hold your room %(ARW)s</a><a class="hv-link" href="/retreats/arizona/">See the week</a></div>
-        </div>
-      </li>"""
+R = "../assets/img/retreats/"
+FIG = lambda stem, alt: (
+    '<figure><img src="%s%s-1000.webp" srcset="%s%s-600.webp 600w, %s%s-1000.webp 1000w" '
+    'sizes="(min-width: 60rem) 16rem, 92vw" width="1000" height="1250" alt="%s" loading="lazy"></figure>'
+    % (R, stem, R, stem, R, stem, alt))
 
 MAIN = """<main id="main">
 
-<section class="ww-hero" aria-labelledby="rx-h">
+<section class="ww-hero rx-hero" aria-labelledby="rx-h">
   <div class="hv-wrap ww-hero-grid">
     <div class="ww-hero-copy">
-      <h1 class="hv-label" id="rx-h">Small-group women&rsquo;s retreats &middot; 2027</h1>
-      <p class="ww-display">A week where you are not the one <em>holding it together.</em></p>
-      <p class="hv-lede">Small-group retreats for women who are the reason everything works. Lodging, every meal and the plans are handled. You don&rsquo;t need to own a business to come.</p>
+      <h1 class="hv-label" id="rx-h">Women&rsquo;s wellness retreats &middot; %(YEAR)s</h1>
+      <p class="ww-display">%(DISPLAY)s</p>
+      <p class="hv-lede">Small retreats for women in %(REGIONS)s. Move every morning, get out into a place you have never been, eat at a table somebody else set, and sleep like you mean it. The house, every meal and every plan are handled.</p>
       <div class="hv-btns">
-        <a class="hv-btn hv-btn--ink" href="/retreats/gatlinburg/#rooms" data-cta="retreats-hero-rooms">Choose your Gatlinburg room %(ARW)s</a>
-        <a class="hv-btn hv-btn--line" href="#dates">See all dates</a>
+        <a class="hv-btn hv-btn--ink" href="#dates" data-cta="retreats-hero-dates">See the %(YEAR)s retreats %(ARW)s</a>
+        <a class="hv-btn hv-btn--line" href="#week">What the week holds</a>
       </div>
-      <div class="rx-next"><span>Next retreat</span><p><b>Gatlinburg, Tennessee &middot; 13&ndash;18 April 2027</b>From $1,600, and $500 holds your room.</p></div>
+      %(NEXT)s
     </div>
     <figure class="ww-arch">
-      <img src="../assets/img/retreats/cr-floor-1000.webp" srcset="../assets/img/retreats/cr-floor-600.webp 600w, ../assets/img/retreats/cr-floor-1000.webp 1000w" sizes="(min-width: 64rem) 30rem, 90vw" width="1000" height="1613" alt="Women sitting together in a circle on the floor of an open-air pavilion in Costa Rica" fetchpriority="high">
-      <figcaption><span>Costa Rica, day three</span><b>Nine in the morning</b></figcaption>
+      <img src="../assets/img/retreats/%(HIMG)s-1000.webp" srcset="../assets/img/retreats/%(HIMG)s-600.webp 600w, ../assets/img/retreats/%(HIMG)s-1000.webp 1000w" sizes="(min-width: 64rem) 30rem, 90vw" width="%(HW)d" height="%(HH)d" alt="%(HALT)s" fetchpriority="high">
+      <figcaption><span>%(HWHERE)s</span><b>%(HLINE)s</b></figcaption>
     </figure>
   </div>
 </section>
@@ -133,59 +296,36 @@ MAIN = """<main id="main">
   </div>
 </section>
 
-<!-- THE DATES. Every fact from the old page, unchanged. Arizona unnamed. -->
+<!-- THE DATES, built from RETREATS at the top of this file. -->
 <section class="hv-sec" id="dates" aria-labelledby="rx-dates">
   <div class="hv-wrap">
     <div class="ww-head">
-      <span class="hv-label">On the calendar</span>
-      <h2 class="hv-h2" id="rx-dates">Three dates. <em>When one fills, it closes.</em></h2>
+      <span class="hv-label">%(YEAR)s women&rsquo;s retreats</span>
+      <h2 class="hv-h2" id="rx-dates">%(COUNT)s</h2>
     </div>
     <ul class="rx-dates" role="list">
-      <li class="rx-date">
-        <figure><img src="../assets/img/gatlinburg/house-dusk-portrait-834.webp" srcset="../assets/img/gatlinburg/house-dusk-portrait-600.webp 600w, ../assets/img/gatlinburg/house-dusk-portrait-834.webp 834w" sizes="(min-width: 60rem) 24rem, 92vw" width="834" height="1112" alt="The private house in Gatlinburg lit up at dusk against the Smoky Mountains" loading="lazy"></figure>
-        <div class="rx-date-body">
-          <span class="hv-pill rx-pill">Booking open</span>
-          <p class="rx-when">13&ndash;18 April 2027 &middot; Gatlinburg, Tennessee</p>
-          <h3>Wide Open: The Gatlinburg Edition</h3>
-          <p>Five days in a private house at the edge of the Smoky Mountains, with Kayla Freeman leading the morning movement. Lodging, every meal, two workshops and two outings are included.</p>
-          <dl><div><dt>Shared room</dt><dd>$1,600</dd></div><div><dt>Private king suite</dt><dd>$2,900</dd></div></dl>
-          <p class="rx-note">$500 holds your room. Fly into Knoxville; from the airport forward, the logistics are ours.</p>
-          <div class="hv-btns"><a class="hv-btn hv-btn--ink" href="/retreats/gatlinburg/#rooms" data-cta="retreats-card-rooms">Choose your room %(ARW)s</a><a class="hv-link" href="/retreats/gatlinburg/">See the week</a></div>
-        </div>
-      </li>
-%(MAY_CARD)s
-      <li class="rx-date">
-        <figure><img src="../assets/img/greece/dinner-1200.webp" srcset="../assets/img/greece/dinner-600.webp 600w, ../assets/img/greece/dinner-900.webp 900w, ../assets/img/greece/dinner-1200.webp 1200w" sizes="(min-width: 60rem) 24rem, 92vw" width="1200" height="1200" alt="An outdoor dining table under a lantern-lit pergola at dusk at Armonia Retreat Center in Crete" loading="lazy"></figure>
-        <div class="rx-date-body">
-          <span class="hv-pill rx-pill rx-pill--ink">Full &middot; Waitlist open</span>
-          <p class="rx-when">13&ndash;20 August 2027 &middot; Douliana, Crete</p>
-          <h3>Rise Into Her: The Greece Edition</h3>
-          <p>Eight days at Armonia Retreat Center in a hillside village of about forty houses. Water, food cooked on site, long walks, and enough quiet to hear what you actually think. Movement led by Kris Krause.</p>
-          <p class="rx-note">Every seat is spoken for. The list is how they get filled when one opens.</p>
-          <div class="hv-btns"><a class="hv-btn hv-btn--ink" href="%(GREECE_WAIT)s" data-cta="retreats-card-greece-wait">Join the waitlist</a><a class="hv-link" href="/retreats/greece/">Everything about Greece</a></div>
-        </div>
-      </li>
+%(CARDS)s
     </ul>
   </div>
 </section>
 
-<!-- THE FORMAT, and who it is for, in one section. "What it isn't" is
-     folded into the format list; the sunset band is cut for length. -->
-<section class="hv-sec rx-format" aria-labelledby="rx-fifteen">
-  <div class="hv-wrap au-row">
-    <figure class="rx-wide"><img src="../assets/img/retreats/cr-room-1200.webp" srcset="../assets/img/retreats/cr-room-600.webp 600w, ../assets/img/retreats/cr-room-1200.webp 1200w, ../assets/img/retreats/cr-room-1800.webp 1800w" sizes="(min-width: 60rem) 30rem, 92vw" width="1200" height="675" alt="Women stretching on mats on a wooden deck beside a pool in Costa Rica" loading="lazy"><figcaption>The middle of the week, on the floor.</figcaption></figure>
-    <div>
-      <span class="hv-label">Who it is for</span>
-      <h2 class="hv-h2" id="rx-fifteen">For the woman <em>everyone depends on.</em></h2>
-      <ul class="au-facts rx-days" role="list">
-        <li>You are the one everybody depends on, at work, at home, or both.</li>
-        <li>You want a stretch of days where that is not the arrangement.</li>
-        <li>You want to come home knowing the other women well enough to text them.</li>
-      </ul>
-      <p class="rx-format-copy">Each group is kept small, so everyone in it can actually be known in a week. Rest, movement, food somebody else made, and long stretches of unscheduled time. No workbook, no pitch, nothing to prepare.</p>
-      <p class="au-why">Nobody will need anything from you. <em>Nobody will leave you either.</em></p>
+<!-- THE WEEK, December 2026: what five days hold, in four parts, each with
+     a real frame from Costa Rica. Replaces "For the woman everyone depends
+     on", which sold relief from burden rather than the week itself. -->
+<section class="hv-sec ww-path rx-week" id="week" aria-labelledby="rx-week">
+  <div class="hv-wrap">
+    <div class="ww-head">
+      <span class="hv-label">What the week holds</span>
+      <h2 class="hv-h2" id="rx-week">Stronger, rested, <em>and out in the world.</em></h2>
+      <p class="hv-lede">Every retreat is built from the same four things. The place changes; the shape of the days does not.</p>
     </div>
-  </div>
+    <ol class="rx-week-list" role="list">
+      <li>%(F1)s<h3>Move</h3><p>Every morning, led by a coach who works with the room in front of her: strength, stretching, water, trails. You go home stronger, not sore.</p></li>
+      <li>%(F2)s<h3>Explore</h3><p>Each week gets out into its place. In Costa Rica that meant a zip line over the forest and kayaks through the mangroves. In %(YEAR)s it is %(EXPLORE)s.</p></li>
+      <li>%(F3)s<h3>Eat</h3><p>Every meal is made for you and eaten at one long table. Tell me how you eat when you book, and the kitchen has it before you land.</p></li>
+      <li>%(F4)s<h3>Rest</h3><p>Open afternoons, early nights, and a sunset with nowhere to be after it. Nobody hands you a workbook. You leave with more energy than you came with.</p></li>
+    </ol>
+%(WEEK_MORE)s  </div>
 </section>
 
 <!-- COSTA RICA: the proof. Melissa's video and the guests' words, moved
@@ -194,8 +334,8 @@ MAIN = """<main id="main">
   <div class="hv-wrap">
     <div class="ww-head">
       <span class="hv-label">Costa Rica &middot; April 2026</span>
-      <h2 class="hv-h2" id="rx-cr">The last one <em>already happened.</em></h2>
-      <p class="hv-lede">Rise &amp; Reground ran in Nosara in April 2026. This is what the women said afterward, in their own words.</p>
+      <h2 class="hv-h2" id="rx-cr">How it felt, <em>in their words.</em></h2>
+      <p class="hv-lede">Rise &amp; Reground ran in Nosara, Costa Rica, in April 2026. This is what the women said afterward.</p>
     </div>
     <div class="rx-proof">
       <figure class="au-vid rx-vid">
@@ -221,7 +361,21 @@ MAIN = """<main id="main">
         </div>
       </div>
     </div>
-    <div class="rx-proof-cta"><a class="hv-btn hv-btn--ink" href="/retreats/gatlinburg/#rooms" data-cta="retreats-proof-rooms">Choose your Gatlinburg room %(ARW)s</a><span>$500 holds your room</span></div>
+    %(PROOF_CTA)s
+  </div>
+</section>
+
+<!-- THE HOST: her face on the hub. Bio adapted from the Arizona host card. -->
+<section class="hv-sec rx-format rx-host" id="host" aria-labelledby="rx-host">
+  <div class="hv-wrap au-row">
+    <figure class="au-photo"><img src="../assets/img/retreats/cydnie-greece-1000.webp" srcset="../assets/img/retreats/cydnie-greece-600.webp 600w, ../assets/img/retreats/cydnie-greece-1000.webp 1000w" sizes="(min-width: 60rem) 24rem, 80vw" width="1000" height="1407" alt="Cydnie Jocelyn standing in a white shirt, smiling" loading="lazy"></figure>
+    <div>
+      <span class="hv-label">Your host</span>
+      <h2 class="hv-h2" id="rx-host">I&rsquo;m Cydnie, and I am <em>in the house all week.</em></h2>
+      <p class="rx-format-copy">I went on a retreat before I ever ran one, and came home clear-headed for the first time in a long stretch. I&rsquo;m a wife and a mom, and I know how fast a woman ends up last on her own list. So I build weeks where you are first on it: moving in the morning, out exploring by afternoon, at a full table by night.</p>
+      <p class="rx-format-copy">I plan every detail and I bring in the best people I know to lead with me: %(LEADS)s.</p>
+      <p class="au-why">Come as you are. <em>Go home more yourself.</em></p>
+    </div>
   </div>
 </section>
 
@@ -233,7 +387,7 @@ MAIN = """<main id="main">
       <h2 class="hv-h2" id="rx-private">Bring your <em>own group.</em></h2>
     </div>
     <div>
-      <p class="sd-truth-copy">If you already have the women, I will build the week: your group, your dates, your location. Teams and communities use it too. The price depends on where and how long, so it starts with a conversation.</p>
+      <p class="sd-truth-copy">Already have your people? I will build the week around them: your group, your dates, your place. Friends, teams and communities all book this way. The price depends on where and how long, so it starts with a conversation.</p>
       <div class="hv-btns" style="margin-top:2rem"><a class="hv-btn hv-btn--blue rx-btn-light" href="%(PRIVATE)s" data-cta="retreats-private">Start a private inquiry %(ARW)s</a></div>
     </div>
   </div>
@@ -254,21 +408,31 @@ MAIN = """<main id="main">
 
 <section class="hv-close" aria-labelledby="close-h">
   <div class="hv-wrap">
-    <span class="hv-label hv-label--c">A small group</span>
-    <h2 class="hv-h2" id="close-h">When the places go, <em>the date closes.</em></h2>
-    <p class="hv-lede">Each retreat has a set number of places. Gatlinburg is booking now.</p>
+    <span class="hv-label hv-label--c">%(YEAR)s</span>
+    <h2 class="hv-h2" id="close-h">Give yourself <em>the week.</em></h2>
+    <p class="hv-lede">%(CLOSE_LEDE)s</p>
     <div class="hv-btns">
-      <a class="hv-btn hv-btn--ink" href="/retreats/gatlinburg/#rooms" data-cta="retreats-close-rooms">Choose your Gatlinburg room %(ARW)s</a>
-      <a class="hv-btn hv-btn--line" href="%(GREECE_WAIT)s">Greece waitlist</a>
+      %(CLOSE_BTNS)s
     </div>
-    <p class="au-also">Looking for the consulting instead? <a class="hv-inline" href="/brand-strategy/">Work with me</a>, with every price published.</p>
   </div>
 </section>
 
 </main>
 """ % {
-    "MAY_CARD": (MAY_WILD if AZ_LAUNCHED else MAY_MYSTERY) % {"ARW": ARW, "MAY_LIST": MAY_LIST},
-    "ARW": ARW, "GREECE_WAIT": GREECE_WAIT, "MAY_LIST": MAY_LIST, "PRIVATE": PRIVATE, "FAQ": L.faq_html(FAQ),
+    "YEAR": YEAR, "DISPLAY": HERO["display"], "REGIONS": REGIONS, "NEXT": next_block(),
+    "HIMG": HERO["img"], "HW": HERO["w"], "HH": HERO["h"], "HALT": HERO["alt"], "HWHERE": HERO["where"], "HLINE": HERO["line"],
+    "COUNT": ("One place. <em>Make it yours.</em>" if len(UPCOMING) == 1 else
+              "%s places. <em>Pick yours.</em>" % WORDS.get(len(UPCOMING), str(len(UPCOMING)))),
+    "CARDS": "\n".join(card(r) for r in UPCOMING),
+    "EXPLORE": and_join(r["explore"] for r in UPCOMING), "LEADS": and_join(r["lead"] for r in UPCOMING),
+    "WEEK_MORE": ('    <p class="rx-week-more">Want the hour by hour? <a class="hv-inline" href="/retreats/gatlinburg/#days">See Gatlinburg, day by day.</a></p>\n'
+                  if any(r["url"] == "/retreats/gatlinburg/" for r in UPCOMING) else ""),
+    "PROOF_CTA": proof_cta(), "CLOSE_LEDE": close_lede(), "CLOSE_BTNS": close_buttons(),
+    "F1": FIG("cr-move", "Women in a pool in Costa Rica with their arms in the air, following a water workout"),
+    "F2": FIG("cr-zip", "A retreat guest clipped onto a zip line above the dry forest in Costa Rica, a guide beside her"),
+    "F3": FIG("cr-table", "Women at a long white table under an open wooden roof, mid lunch"),
+    "F4": FIG("cr-sand", "A woman sitting on a towel on the sand, watching the sun go down over the Pacific"),
+    "ARW": ARW, "PRIVATE": PRIVATE, "FAQ": L.faq_html(FAQ),
     "S1": S('I was burnt out and struggling to figure out why I always felt behind. My need to be perfect and always reliable had become the reason I failed to show up for myself when I needed it the most.', 'Kristi', 'Rise &amp; Reground, Costa Rica'),
     "S2": S('Intimate group size, and leaders able to make us think, laugh and cry without judgement. No waiting, no rushing.', 'Carol', 'Rise &amp; Reground, Costa Rica'),
     "S3": S('I walked in carrying fear that the experience would take more from me than I had to give. I left being able to breathe, with old and new friends who cared about me.', 'BJB', 'Rise &amp; Reground, Costa Rica'),
@@ -278,13 +442,33 @@ MAIN = """<main id="main">
 }
 
 graph = L.old_graph("retreats/index.html")
+TITLE = "Women's Retreats %s | %s" % (YEAR_TXT, and_join(r["title_name"] for r in UPCOMING).replace(" and ", " & "))
+if len(TITLE) > 60:
+    TITLE = "Women's Retreats %s | Cydnie Jocelyn" % YEAR_TXT
+DESC = ("Small women's wellness retreats in %s: %s. Morning movement, time outdoors, every meal made for you."
+        % (YEAR_TXT, and_join("%s in %s" % (r["title_name"], MONTHS[r["start"].month - 1]) for r in UPCOMING)))
+assert len(DESC) <= 160, (len(DESC), DESC)
 for n in graph:
+    if n.get("@type") == "WebPage":
+        n["name"] = "Women's Retreats %s" % YEAR_TXT
+        n["description"] = DESC
+        n["primaryImageOfPage"] = L.SITE + "/assets/og/retreats.jpg"
+        n["breadcrumb"] = {"@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": L.SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Retreats", "item": URL}]}
+    if n.get("@type") == "ItemList":
+        n["name"] = "%s retreat dates" % YEAR_TXT
+        n["numberOfItems"] = len(UPCOMING)
+        # Each points at the Event that the retreat's own page carries.
+        n["itemListElement"] = [{"@type": "ListItem", "position": i + 1, "name": r["name"],
+                                 "url": L.SITE + r["url"], "item": {"@id": L.SITE + r["url"] + "#event"}}
+                                for i, r in enumerate(UPCOMING)]
     if n.get("@type") == "FAQPage":
-        n.update(L.faq_node(URL, [(q, __import__("re").sub(r"<[^>]+>", "", a)) for q, a in FAQ]))
+        n.update(L.faq_node(URL, [(q, re.sub(r"<[^>]+>", "", a)) for q, a in FAQ]))
 
-PRELOAD = ('<link rel="preload" as="image" href="../assets/img/retreats/cr-floor-1000.webp" '
-           'imagesrcset="../assets/img/retreats/cr-floor-600.webp 600w, ../assets/img/retreats/cr-floor-1000.webp 1000w" '
-           'imagesizes="(min-width: 64rem) 30rem, 90vw" type="image/webp" fetchpriority="high">\n')
+PRELOAD = ('<link rel="preload" as="image" href="../assets/img/retreats/%(i)s-1000.webp" '
+           'imagesrcset="../assets/img/retreats/%(i)s-600.webp 600w, ../assets/img/retreats/%(i)s-1000.webp 1000w" '
+           'imagesizes="(min-width: 64rem) 30rem, 90vw" type="image/webp" fetchpriority="high">\n' % {"i": HERO["img"]})
 
 # The retreat guides (tools/gen_retreat_places.py), just above the FAQ.
 from gen_retreat_places import guides_html
@@ -294,13 +478,13 @@ MAIN = MAIN.replace(_FAQ, guides_html(exclude=None) + "\n" + _FAQ, 1)
 
 n = L.render(
     out="retreats/index.html", depth=1, active="/retreats/",
-    title="Women's Retreats 2027 | Smokies, Arizona & Crete",
-    description="Small-group wellness retreats for women: Gatlinburg, Tennessee in April 2027 and Arizona in May, booking now; Crete in August, waitlist open.",
+    title=TITLE, description=DESC,
     canonical=URL,
-    og_title="Retreats for Women | Cydnie Jocelyn",
-    og_description="A week where you are not the one holding it together, in a small group. Gatlinburg in April and Arizona in May 2027, booking now.",
+    og_title="Women's Retreats %s | Cydnie Jocelyn" % YEAR_TXT,
+    og_description="%s Women's retreats in %s, %s." % (re.sub(r"<[^>]+>", "", HERO["display"]), REGIONS, YEAR_TXT),
+    og_image="retreats.jpg",
     graph=graph, main=MAIN, preload=PRELOAD, body_class="ww-page",
-    reveal=(".ww-head", ".rx-date", ".au-row > div", ".hv-slides", ".rx-proof-cta"),
-    reveal_imgs=(".rx-wide", ".rx-vid"),
+    reveal=(".ww-head", ".rx-date", ".au-row > div", ".hv-slides", ".rx-proof-cta", ".rx-week-list > li"),
+    reveal_imgs=(".rx-vid", ".rx-host .au-photo"),
 )
 print("written", n)

@@ -1374,3 +1374,32 @@
   body.hv2 { padding-top: calc(4rem + 1px + env(safe-area-inset-top, 0px)); }
   .hv-hdr.is-open .hv-nav { max-height: calc(100vh - 4rem - env(safe-area-inset-top, 0px)); max-height: calc(100dvh - 4rem - env(safe-area-inset-top, 0px)); overflow-y: auto; overscroll-behavior: contain; }
 }
+
+/* Retreats hub, December 2026: "What the week holds". Four parts, each a
+   4:5 frame from Costa Rica over a serif label and two sentences. One column
+   on phones, two at tablet, four across at 60rem. Porcelain ground, so the
+   white dates above and the white guest stories below alternate with it. */
+.rx-week { background: var(--porcelain); }
+.rx-week-list { display: grid; gap: 2.75rem 2rem; margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; padding: 0; list-style: none; }
+.rx-week-list figure { margin: 0 0 1.25rem; overflow: hidden; }
+.rx-week-list img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.rx-week-list li:nth-child(odd) img { border-radius: 999px 999px 0 0; }
+.rx-week-list h3 { font-family: var(--serif); font-weight: 400; font-size: 1.75rem; line-height: 1.1; margin: 0 0 .6rem; padding-top: 1rem; border-top: 1px solid var(--line-2); }
+.rx-week-list p { color: var(--ink-2); margin: 0; font-size: .9688rem; }
+.rx-week-more { margin: clamp(2.5rem, 5vw, 3.5rem) 0 0; color: var(--ink-2); }
+@media (min-width: 40rem) { .rx-week-list { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 60rem) { .rx-week-list { grid-template-columns: repeat(4, 1fr); } }
+.rx-host .au-photo { justify-self: center; }
+@media (max-width: 39.99rem) { .rx-week-list img { aspect-ratio: 4 / 3; } .rx-week-list li:nth-child(odd) img { border-radius: 12rem 12rem 0 0; } }
+
+/* Retreats hub hero on phones (December 2026): the photo comes first, cut
+   square, so the first screen shows the week and not only words. Below
+   64rem the grid is one column; at 64rem and up nothing here applies. */
+@media (max-width: 63.99rem) {
+  .rx-hero .ww-hero-grid { gap: 2.25rem; }
+  .rx-hero .ww-arch { order: -1; width: min(100%, 24rem); }
+  .rx-hero .ww-arch img { aspect-ratio: 1; object-fit: cover; object-position: 50% 50%; }
+  .rx-hero .ww-arch { margin-bottom: 1.75rem; }
+  .rx-hero .ww-arch figcaption { left: -.75rem; bottom: -1.75rem; padding: .8rem 1rem; }
+  .rx-hero .ww-arch figcaption b { font-size: 1.5rem; }
+}

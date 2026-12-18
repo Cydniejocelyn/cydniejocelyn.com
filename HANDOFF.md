@@ -8953,3 +8953,42 @@ Review: https://claude.ai/artifact/CqN4Yqjfi4PTPWcMTQVrv8 (version 1796764789-1e
   * NOT touched: /thequestions/ still says "GATHER exclusive, through 30
     November" in its hero line, band and Gatlinburg card. Section 85 says the
     whole offer comes off on 1 December; that has not happened. Ask her.
+
+## 90. 18 December 2026. /RETREATS/ REWRITTEN FOR 2027, DATES DRIVEN BY ONE LIST. PUSHED.
+
+Cydnie: the hub "feels like overly sized fluff"; she did not want the "week
+where you are not the one holding it together" framing. Asked for a 2027
+page that feels joyful, restorative, empowering, invigorating, then an SEO
+pass, then "push it" (18 Dec).
+
+  * New order: hero ("A week that is *entirely yours.*", Costa Rica beach
+    photo; "Five days" dropped because Crete is eight), proof strip, dates,
+    What the week holds (Move / Explore / Eat / Rest, four Costa Rica
+    frames), guest stories + Melissa, Your host (studio portrait), private
+    groups, guides, FAQ, close. "For the woman everyone depends on" and the
+    consulting links are gone.
+  * **RETREATS and HERO at the top of tools/gen_retreats.py drive every
+    date, place and price on the page**: hero "Next retreat", hero place
+    line, cards, FAQ where/all-inclusive/cost, closing buttons, title,
+    description, ItemList. A retreat past its end date drops off when the
+    script runs; the Arizona tier flips to $1,800 on 1 Jan by itself.
+    It runs locally, not on Vercel: after a retreat ends or on 1 Jan, run
+    it, build, push. Preview a later day: RETREATS_TODAY=2027-04-20.
+  * SEO: title "Women's Retreats 2027 | Smoky Mountains, Arizona & Crete"
+    (the old "Women's Wellness Retreats 2027" collided with the wellness
+    guide's title); description 151 chars; og image assets/og/retreats.jpg
+    (1200x630 from IMG_4672); ItemList items point at each page's #event;
+    FAQ asks "Are the retreats all-inclusive?" and "Can I come on my own?".
+  * Phones: .rx-hero puts the photo first, square, caption off the faces.
+  * Frames: tools/retreats_hub_images.py (cr-move, cr-sunset-group, cr-zip,
+    cr-table, cr-sand), all in build_artifact.py PICK.
+  * Checks: build, seams 0, 375 and 1280 with no overflow or broken images.
+    Suite: every page, untouched ones included, fails the same 10 footer and
+    link tests: the suite still targets the old pages (section 77 launch
+    list, item 3). Not caused here.
+  * Open: she has not named a retreat photo of herself; the host section
+    uses cydnie-greece. Guests' faces are in the hero and week photos.
+  * **1 January 2027:** gen_retreats.py handles itself (rerun it); the other
+    "31 December" pages (home, /retreats/arizona/, /thequestions/, two
+    guides) still need the section 89 list done by hand.
+  * Review: https://claude.ai/artifact/HcXyuAjSzWWDLmSyyGdxvc (1797603060-2f03).
