@@ -8992,3 +8992,13 @@ pass, then "push it" (18 Dec).
     "31 December" pages (home, /retreats/arizona/, /thequestions/, two
     guides) still need the section 89 list done by hand.
   * Review: https://claude.ai/artifact/HcXyuAjSzWWDLmSyyGdxvc (1797603060-2f03).
+
+## 91. 29 December 2026. GATLINBURG PAYMENT PLAN IS TWO MONTHS. PUSHED.
+
+Cydnie: "It's a two month payment plan now vs. 4 month." The balance after the
+$500 hold is now two monthly payments (four since 2 November, section 83).
+Three strings in gen_gatlinburg.py: the note on both room cards, the booking
+band, and the docstring. Gatlinburg only: Arizona stays five, Greece six.
+Prices and booking links untouched. Build and seams 0; suite not run (copy only).
+**HoneyBook is hers:** the two "hold my room" links must charge two payments.
+Review: https://claude.ai/artifact/71TgSRC8KfBM1kJBFigpRy
