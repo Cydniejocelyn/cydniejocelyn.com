@@ -71,8 +71,8 @@ def day(i, word, when, name, copy, img, alt):
       </li>""" % dict(i=i, on=" is-on" if i == 1 else "", word=word, when=when, name=name, copy=copy, img=IMG + img, alt=alt)
 
 # Her week (2 November 2026). Which day each item lands on is the order she
-# reviewed; massages are being arranged, not booked; SkyPark tickets are left
-# unsaid until she knows whether they are included.
+# reviewed; massages are being arranged, not booked. The SkyPark came out of
+# day five on 29 December 2026, at her ask.
 WEEK = [
     ("one", "Tuesday 13 April", "You land.",
      "The shuttle is waiting at Knoxville, and an hour later you are on the porch with the mountains in front of you. Your welcome gift is on your bed. The first night is the welcome dinner, everyone at one long table, meeting the women you will spend the week with.",
@@ -87,7 +87,7 @@ WEEK = [
      "Movement with Kayla to start, then the wellness day. We are arranging massages for the group, and the rest of the day is rest and care: the hot tubs, the porch swing, a nap if that is what your body is asking for. The day ends the way every day does here, with dinner together at the house.",
      "hot-tub-stone", "A hot tub set against a stone wall on an open deck."),
     ("five", "Saturday 17 April", "Where you are now.",
-     "After movement with Kayla, the second workshop is about being okay in the present moment, not only in the one you are planning for. In the afternoon we walk down to the Gatlinburg trolley and ride into town for the SkyPark and its bridge over the valley. Then back to the house for the closing dinner on the deck as the sun goes down behind the ridge.",
+     "After movement with Kayla, the second workshop is about being okay in the present moment, not only in the one you are planning for. In the afternoon we walk down to the Gatlinburg trolley and ride into town. Then back to the house for the closing dinner on the deck as the sun goes down behind the ridge.",
      "sunset", "A high bar table along a deck rail, looking west to the ridge under a sunset sky."),
     ("six", "Sunday 18 April", "Home, lighter.",
      "Movement with Kayla one last time, then breakfast together and a last coffee on the porch. Then the shuttle takes you back to Knoxville, with the goals you wrote on Wednesday and the women you met on Tuesday.",

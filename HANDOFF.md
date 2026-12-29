@@ -9002,3 +9002,10 @@ band, and the docstring. Gatlinburg only: Arizona stays five, Greece six.
 Prices and booking links untouched. Build and seams 0; suite not run (copy only).
 **HoneyBook is hers:** the two "hold my room" links must charge two payments.
 Review: https://claude.ai/artifact/71TgSRC8KfBM1kJBFigpRy
+
+## 92. 29 December 2026. SKYPARK OUT OF GATLINBURG DAY FIVE. PUSHED.
+
+Cydnie: "remove the skypark from the day 5 portion." The afternoon is now the
+trolley into town, then the closing dinner. One string in gen_gatlinburg.py;
+it was the only mention on the site. "Two outings" is unchanged. Section 91
+is live. Review: https://claude.ai/artifact/71TgSRC8KfBM1kJBFigpRy
